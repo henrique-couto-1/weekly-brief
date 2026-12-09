@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Colour system: a navy masthead and footer frame the page; each chapter of the brief has its own hue
+   (markets blue, world saffron, watchlist navy) on its band, card heads and controls; green and red stay reserved for returns.
+   Chapter hues validated with the dataviz six-checks validator (blue/saffron all-pairs CVD dE 15.7, normal 28.3; dark all pass).
+   up/down pair: CVD dE 8.3, normal 28.3 on white; dE 10.2, normal 26.9 on dark. Text inks >= 4.5:1 on their grounds.
+   Grid: 1088px column; 4 stats = 4 x 263 + 3 x 12 = 1088; 3 columns = 3 x 354.67 + 2 x 12 = 1088. */
+:root {
+  --ground: #f3f5f8; --surface: #ffffff; --raised: #edf0f4; --border: #e2e6ec; --rule: #edf0f4;
+  --grid: #e8ebef; --baseline: #b4bac3;
+  --text: #0a0f17; --muted: #5a6372; --accent: #0e2a47; --pill: #e9edf2;
+  --up: #11806a; --down: #de4a2c; --up-ink: #0f7a62; --down-ink: #c0391b;
+  --notice-bg: #fffbeb; --notice-line: #fde68a; --notice-ink: #92400e;
+  --pill-ink: #2f3743; --link-line: #c3cad4; --th-line: #e2e6ec; --td-line: #eef1f5; --shadow: rgba(10,15,23,.10);
+  --mast: #0e2a47; --mast-ink: #ffffff; --mast-muted: #b3c3d8; --mast-raised: #1c3b5f; --mast-line: #46648a;
+  --mk: #1f78c8; --mk-on: #ffffff; --mk-tint: #e6f1fb; --mk-ink: #0d4f8c;
+  --wd: #f2a600; --wd-on: #0b0b0b; --wd-tint: #fdf2d6; --wd-ink: #6b4700;
+  --wl: #0e2a47; --wl-on: #ffffff; --wl-tint: #e8edf4; --wl-ink: #0e2a47;
+  --brent: #39424e; --gold: #c99a1e; --btc: #f7931a; --eth: #6f86b8;
+  color-scheme: light;
+  --radius-card: 8px; --radius-control: 6px; --gap: 12px;
+  --label-col: 64px; --label-room: 52px;
+}
+/* Dark: its own steps, not an inverted light theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0a0d12; --surface: #151a21; --raised: #1f2630; --border: #262e39; --rule: #212833;
+  --grid: #2a323d; --baseline: #55606e;
+  --text: #eef2f7; --muted: #9aa5b4; --accent: #eef2f7; --pill: #27303b; --pill-ink: #d5dde8;
+  --up: #2fa88a; --down: #f06a50; --up-ink: #2fa88a; --down-ink: #f06a50;
+  --notice-bg: #261f0d; --notice-line: #5c4a1a; --notice-ink: #f2c46b;
+  --link-line: #4a5563; --th-line: #2c3541; --td-line: #212833; --shadow: rgba(0,0,0,.5);
+  --mast: #0f2238; --mast-ink: #ffffff; --mast-muted: #9fb3cc; --mast-raised: #1b3352; --mast-line: #3d5a7e;
+  --mk: #1f6fb8; --mk-on: #ffffff; --mk-tint: #10243a; --mk-ink: #8cc4f5;
+  --wd: #d99a0b; --wd-on: #0b0b0b; --wd-tint: #2a2110; --wd-ink: #f2c46b;
+  --wl: #24476f; --wl-on: #ffffff; --wl-tint: #172131; --wl-ink: #b8c9de;
+  --brent: #8b97a8; --gold: #d9ad35; --btc: #f7931a; --eth: #8ea3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --ground: #0a0d12; --surface: #151a21; --raised: #1f2630; --border: #262e39; --rule: #212833;
+    --grid: #2a323d; --baseline: #55606e;
+    --text: #eef2f7; --muted: #9aa5b4; --accent: #eef2f7; --pill: #27303b; --pill-ink: #d5dde8;
+    --up: #2fa88a; --down: #f06a50; --up-ink: #2fa88a; --down-ink: #f06a50;
+    --notice-bg: #261f0d; --notice-line: #5c4a1a; --notice-ink: #f2c46b;
+    --link-line: #4a5563; --th-line: #2c3541; --td-line: #212833; --shadow: rgba(0,0,0,.5);
+    --mast: #0f2238; --mast-ink: #ffffff; --mast-muted: #9fb3cc; --mast-raised: #1b3352; --mast-line: #3d5a7e;
+    --mk: #1f6fb8; --mk-on: #ffffff; --mk-tint: #10243a; --mk-ink: #8cc4f5;
+    --wd: #d99a0b; --wd-on: #0b0b0b; --wd-tint: #2a2110; --wd-ink: #f2c46b;
+    --wl: #24476f; --wl-on: #ffffff; --wl-tint: #172131; --wl-ink: #b8c9de;
+    --brent: #8b97a8; --gold: #d9ad35; --btc: #f7931a; --eth: #8ea3d6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text);
+  font: 14px/1.5 "Geist", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+.col { width: min(1088px, 100% - 48px); margin-inline: auto; }
+.viewer { height: 48px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.viewer .col { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wordmark { font-weight: 600; }
+.viewer-meta { color: var(--muted); font-size: 12px; text-align: right; }
+.viewer-right { display: flex; align-items: center; gap: 16px; }
+.seg.theme button { height: 26px; font-size: 12px; padding: 0 10px; }
+main.col { padding: 33px 0 64px; }
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; margin: 0; }
+.sub { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.finding { font-size: 16px; font-weight: 500; margin: 16px 0 0; max-width: 72ch; }
+.mood { margin: 4px 0 0; color: var(--muted); max-width: 72ch; }
+.notice { margin-top: 16px; min-height: 34px; display: flex; align-items: center; padding: 6px 12px; font-size: 12px;
+  background: var(--notice-bg); border: 1px solid var(--notice-line); color: var(--notice-ink); border-radius: var(--radius-control); }
+.notice[hidden] { display: none; }
+.stack { display: grid; gap: var(--gap); margin-top: 24px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); align-items: stretch; }
+.side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.side .grow { flex: 1; }
+.span2 { grid-column: span 2; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px 24px; min-width: 0; }
+.card h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.card .cap { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+.card-head { margin-bottom: 12px; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 2px; }
+a:hover { text-decoration-color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+.tri { display: inline-block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; margin-right: 5px; vertical-align: 2px; }
+.tri.up { border-bottom: 6px solid var(--up); }
+.tri.down { border-top: 6px solid var(--down); }
+.dash { color: var(--muted); }
+.empty { color: var(--muted); margin: 4px 0 0; }
+.pill { display: inline-block; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); white-space: nowrap; }
+.pill.warn { background: var(--notice-bg); color: var(--notice-ink); }
+
+/* Alerts */
+.alerts { list-style: none; margin: 0; padding: 0; }
+.alerts li { display: grid; grid-template-columns: 96px 200px 1fr auto; gap: 16px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--rule); }
+.alerts li:first-child { border-top: 0; padding-top: 4px; }
+.alerts li.empty, .stories > li.empty, .points li.empty { display: block; }
+.alerts .move { font-weight: 600; }
+.alerts .who span { color: var(--muted); }
+.alerts .src { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+/* Stats */
+.stat .label { font-size: 12px; color: var(--muted); }
+.stat .value { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; }
+.stat .note { font-size: 12px; color: var(--muted); }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.seg { display: inline-flex; background: var(--raised); border-radius: var(--radius-control); padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: 13px; height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; }
+
+/* Returns chart: horizontal bars from one zero baseline, 14px thick, 4px rounded data-end, square at the baseline. */
+.chart-card { display: flex; flex-direction: column; }
+.plot { position: relative; padding-top: 22px; flex: 1; display: flex; flex-direction: column; }
+.plot .gl { position: absolute; top: 22px; bottom: 22px; width: 1px; background: var(--grid); }
+.plot .gl.zero { background: var(--baseline); }
+.plot .tick { position: absolute; bottom: 0; font-size: 12px; color: var(--muted); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.plot .ref { position: absolute; top: 18px; bottom: 22px; width: 1px; background: var(--accent); }
+.plot .ref-label { position: absolute; top: 0; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rows { position: relative; padding-bottom: 26px; flex: 1; display: flex; flex-direction: column; }
+.group { font-size: 12px; color: var(--muted); height: 28px; display: flex; align-items: flex-end; padding-bottom: 4px; }
+.row { position: relative; flex: 1 1 28px; min-height: 28px; max-height: 56px; display: flex; align-items: center; border-radius: 4px; }
+.row.sel { background: var(--raised); }
+.row .tk { width: var(--label-col); padding-left: 6px; font-size: 13px; font-weight: 500; }
+.row .track { position: absolute; top: 0; bottom: 0; left: calc(var(--label-col) + var(--label-room)); right: var(--label-room); }
+.bar { position: absolute; top: calc(50% - 7px); height: 14px; border: 0; padding: 0; cursor: pointer; }
+.bar::after { content: ""; position: absolute; inset: -7px 0; } /* hit target taller than the mark */
+.bar.up { background: var(--up); border-radius: 0 4px 4px 0; }
+.bar.down { background: var(--down); border-radius: 4px 0 0 4px; }
+.bar:hover, .bar:focus-visible { filter: brightness(1.12); }
+.row .val { position: absolute; top: calc(50% - 9px); font-size: 13px; line-height: 18px; padding: 0 3px; background: var(--surface); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; z-index: 1; }
+.row.sel .val { background: var(--raised); }
+.tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control);
+  padding: 8px 10px; box-shadow: 0 4px 16px var(--shadow); /* taste-skill-ignore: the tooltip floats */ font-size: 13px; min-width: 160px; }
+.tip strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tip .who { color: var(--text); }
+.tip .when { color: var(--muted); }
+
+/* Why it moved */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { font: inherit; font-size: 13px; font-weight: 500; height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.chips button:hover { color: var(--text); background: var(--raised); }
+.chips button[aria-pressed="true"] { background: var(--pill); color: var(--text); }
+.why { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.why h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.why h3 span { color: var(--muted); font-weight: 400; }
+.why .move { margin: 2px 0 0; }
+.why .text { margin: 12px 0 0; }
+.why .date { font-weight: 500; }
+.why .srcs { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.why .srcs li + li { margin-top: 2px; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 13px; font-weight: 500; color: var(--muted); text-align: right; padding: 0 0 8px 12px; border-bottom: 1px solid var(--th-line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th.on { color: var(--text); font-weight: 600; }
+td { text-align: right; padding: 9px 0 9px 12px; border-bottom: 1px solid var(--td-line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .name { font-weight: 500; } td .tick { color: var(--muted); margin-left: 6px; }
+tr.index td { color: var(--muted); }
+tr.index:first-of-type td, tbody + tbody tr:first-child td { border-top: 1px solid var(--th-line); }
+
+/* Earnings */
+.earn { list-style: none; margin: 0; padding: 0; }
+.earn li { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
+.earn li:first-child { border-top: 0; padding-top: 2px; }
+.earn .d { font-weight: 500; font-variant-numeric: tabular-nums; }
+.earn .t { font-size: 13px; color: var(--muted); }
+
+/* World news */
+.section-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 20px 0 0; }
+.card h3 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; }
+.links { font-size: 13px; color: var(--muted); }
+.links > * + * { margin-left: 10px; }
+.crypto { margin: 0; color: var(--muted); max-width: 90ch; }
+.crypto b { color: var(--text); font-weight: 600; }
+.stories { list-style: none; margin: 0; padding: 0; }
+.stories > li { display: grid; grid-template-columns: 72px 1fr auto; gap: 16px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.stories > li:first-child { border-top: 0; padding-top: 2px; }
+.stories .d { white-space: pre-line; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stories .t { font-weight: 600; }
+.lead .t { font-size: 16px; }
+.stories .s { margin: 2px 0 0; }
+.stories .w { margin: 4px 0 0; color: var(--muted); }
+.stories .links { margin: 6px 0 0; }
+.badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.cal { list-style: none; margin: 0; padding: 0; }
+.cal li { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.cal li:first-child { border-top: 0; }
+.cal .d { font-weight: 500; font-variant-numeric: tabular-nums; }
+.cal .muted { color: var(--muted); }
+.cal .links { margin: 2px 0 0; }
+.wars { align-items: start; }
+.war .angle { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.war .angle b { font-weight: 600; }
+.points { list-style: none; margin: 0; padding: 0; }
+.points li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.points li:first-child { border-top: 0; padding-top: 0; }
+.points .d { font-weight: 500; }
+.points .meta { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+footer.col { padding: 0 0 48px; font-size: 12px; color: var(--muted); }
+footer ul { list-style: none; padding: 0; margin: 8px 0 0; columns: 2; column-gap: 24px; }
+footer li { break-inside: avoid; margin-bottom: 2px; }
+
+@media (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .grid3 { grid-template-columns: 1fr; } .span2 { grid-column: auto; }
+  .stories > li { grid-template-columns: 1fr; gap: 4px; } .badges { align-items: flex-start; flex-direction: row; }
+  .alerts li { grid-template-columns: 88px 1fr; } .alerts .line, .alerts .src { grid-column: 2; }
+  footer ul { columns: 1; }
+}
+@media (max-width: 560px) {
+  .col { width: calc(100% - 32px); }
+  .card { padding: 16px; }
+  .viewer-meta { display: none; }
+  .table-wrap { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { .bar { transition: filter .12s; } .seg button, .chips button { transition: background-color .12s, color .12s; } }
+
+/* Colour layer: masthead, chapters, polarity chips. */
+.viewer { background: var(--mast); border-bottom: 0; color: var(--mast-ink); }
+.viewer-meta { color: var(--mast-muted); }
+.viewer .seg { background: var(--mast-raised); }
+.viewer .seg button { color: var(--mast-muted); }
+.viewer .seg button:hover { color: var(--mast-ink); }
+.viewer .seg button[aria-pressed="true"] { background: var(--mast-ink); color: var(--mast); }
+.mast { background: var(--mast); color: var(--mast-ink); padding: 24px 0 40px; }
+.mast h1 { font-size: 34px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+.mast .sub { color: var(--mast-muted); margin-top: 8px; }
+.mast .finding { font-size: 20px; line-height: 1.4; font-weight: 500; margin-top: 20px; max-width: 64ch; }
+.mast .mood { color: var(--mast-muted); font-size: 15px; margin-top: 8px; max-width: 72ch; }
+.mast a { text-decoration-color: var(--mast-line); }
+main.col { padding-top: 24px; }
+main.col > .notice { margin-top: 0; margin-bottom: 16px; }
+.stack { margin-top: 0; }
+
+.chapter { display: grid; gap: var(--gap); }
+.ch-mk { --c: var(--mk); --c-on: var(--mk-on); --c-tint: var(--mk-tint); --c-ink: var(--mk-ink); }
+.ch-wd { --c: var(--wd); --c-on: var(--wd-on); --c-tint: var(--wd-tint); --c-ink: var(--wd-ink); }
+.ch-wl { --c: var(--wl); --c-on: var(--wl-on); --c-tint: var(--wl-tint); --c-ink: var(--wl-ink); }
+.chapter + .chapter { margin-top: 28px; }
+.band { margin: 0; padding: 14px 24px; border-radius: var(--radius-card); background: var(--c); color: var(--c-on);
+  font-size: 22px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
+.chapter .card { border-color: transparent; }
+.chapter .card > .card-head { margin: -20px -24px 14px; padding: 14px 24px 12px; background: var(--c-tint); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.chapter .card > .card-head h2 { color: var(--c-ink); }
+.chapter .card > .card-head .cap { color: var(--c-ink); opacity: .8; }
+.chapter .card h3 { color: var(--c-ink); }
+
+/* Stat tiles: a tinted field per tile; prices carry their asset's swatch. */
+.chapter .stat { background: var(--c-tint); }
+.stat .label { color: var(--c-ink, var(--muted)); font-weight: 500; }
+.stat .value { font-size: 28px; letter-spacing: -0.02em; line-height: 1.15; margin-top: 6px; }
+.stat .note { color: var(--muted); margin-top: 2px; }
+.stat[data-asset] .label::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; background: var(--sw); }
+.stat[data-asset="brent"] { --sw: var(--brent); } .stat[data-asset="gold"] { --sw: var(--gold); }
+.stat[data-asset="bitcoin"] { --sw: var(--btc); } .stat[data-asset="ether"] { --sw: var(--eth); }
+.stat .value.pos { color: var(--up-ink); } .stat .value.neg { color: var(--down-ink); }
+
+/* Polarity: filled chips for the big moves, coloured figures in tables and notes. */
+.move.is-up, .move.is-down { display: inline-block; justify-self: start; padding: 1px 9px; border-radius: 999px; color: #fff; }
+/* Chip fills stay the deep steps in both themes: white figures need 4.5:1. */
+.move.is-up { background: #0f7a62; } .move.is-down { background: #c0391b; }
+.move.is-up .tri.up { border-bottom-color: #fff; } .move.is-down .tri.down { border-top-color: #fff; }
+td.pos, .note.pos { color: var(--up-ink); } td.neg, .note.neg { color: var(--down-ink); }
+tr.index td.pos, tr.index td.neg { opacity: .8; }
+
+/* Chapter controls. */
+.chapter th.on { color: var(--c-ink); }
+.chapter .seg button[aria-pressed="true"], .chapter .chips button[aria-pressed="true"] { background: var(--c); color: var(--c-on); }
+.chapter .row.sel { background: var(--c-tint); }
+.chapter .row.sel .val { background: var(--c-tint); }
+.chapter .plot .ref { background: var(--c-ink); }
+.chapter .plot .ref-label { color: var(--c-ink); font-weight: 500; }
+.chapter .earn .d, .chapter .cal .d, .chapter .points .d { color: var(--c-ink); }
+.chapter .war .angle b, .crypto b { color: var(--c-ink); }
+
+/* Footer: the navy frame closes the page. */
+.foot { background: var(--mast); color: var(--mast-muted); padding: 40px 0 48px; margin-top: 8px; font-size: 12px; }
+.foot .foot-name { color: var(--mast-ink); font-size: 22px; font-weight: 650; letter-spacing: -0.015em; margin-bottom: 16px; }
+.foot a { color: var(--mast-ink); text-decoration-color: var(--mast-line); }
+.foot ul { list-style: none; padding: 0; margin: 8px 0 0; columns: 2; column-gap: 24px; }
+.foot li { break-inside: avoid; margin-bottom: 2px; }
+@media (max-width: 900px) { .foot ul { columns: 1; } }
+@media (max-width: 560px) {
+  .mast h1 { font-size: 28px; } .mast .finding { font-size: 18px; }
+  .chapter .card > .card-head { margin: -16px -16px 12px; padding: 12px 16px 10px; }
+  .band { padding: 12px 16px; font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<!-- The weekly run replaces ONLY the JSON inside this script tag. Everything else stays as it is. -->
+<script id="brief-data" type="application/json">
+{
+ "title": "The week to Monday 7 December 2026",
+ "generated": "Tue 8 Dec 2026, 20:00 Lisbon (test run)",
+ "pricesAsOf": "2026-12-07",
+ "pricesSource": {
+  "label": "Yahoo Finance daily closes",
+  "url": "https://finance.yahoo.com/"
+ },
+ "windows": {
+  "1W": {
+   "from": "2026-11-30",
+   "to": "2026-12-07"
+  },
+  "1M": {
+   "from": "2026-11-06",
+   "to": "2026-12-07"
+  },
+  "3M": {
+   "from": "2026-09-04",
+   "to": "2026-12-07"
+  }
+ },
+ "notice": "Test run on a Tuesday, so the week ends at Monday's close. Few Reuters or AP pages were reachable, so several war items rest on one outlet and are marked.",
+ "finding": "A risk-off week: Nvidia and Oracle fell 14% and Bitcoin 20%, Houthi drones reached central Riyadh, and the Fed decides on rates on Wednesday.",
+ "mood": {
+  "text": "Risk-off: AI stocks sold off on Fri 4 Dec after a report that OpenAI is behind its revenue targets, US payrolls fell unexpectedly, and the VIX rose to 23.",
+  "source": {
+   "label": "Business Today, 5 Dec",
+   "url": "https://businesstoday.com.my/2026/12/05/wall-street-slides-as-nvidia-fuels-fresh-ai-concerns"
+  }
+ },
+ "indices": [
+  {
+   "ticker": "^GSPC",
+   "name": "S&P 500",
+   "close": 7222.54,
+   "1W": -1.66,
+   "1M": -2.09,
+   "3M": -6.43
+  },
+  {
+   "ticker": "^IXIC",
+   "name": "Nasdaq Composite",
+   "close": 23826.04,
+   "1W": -2.67,
+   "1M": -3.07,
+   "3M": -10.11
+  },
+  {
+   "ticker": "^VIX",
+   "name": "VIX",
+   "close": 23.26,
+   "1W": 5.92,
+   "1M": -9.28,
+   "3M": 52.03,
+   "prevWeekClose": 21.96
+  }
+ ],
+ "guidance": [],
+ "stocks": [
+  {
+   "ticker": "NVDA",
+   "name": "Nvidia",
+   "tier": "main",
+   "close": 130.87,
+   "1W": -14.21,
+   "1M": -29.88,
+   "3M": -43.19,
+   "why": {
+    "date": "2026-12-04",
+    "short": "Late 10-Q filing and a reported SEC probe, then an AI sell-off",
+    "text": "Fell 7.8% after telling the SEC its quarterly report would be late and that earlier internal-control assessments should no longer be relied on; Reuters reported an SEC probe of its accounting. A wider AI-chip sell-off followed a Wall Street Journal report that OpenAI is behind its revenue targets.",
+    "verified": true,
+    "sources": [
+     {
+      "label": "Motley Fool, 4 Dec",
+      "url": "https://www.fool.com/investing/2026/12/04/why-nvidia-just-dropped-again/"
+     },
+     {
+      "label": "Bloomberg Tax, 4 Dec",
+      "url": "https://news.bloombergtax.com/financial-accounting/nvidia-slides-after-openai-fears-slow-10-q-add-to-anxiety-1"
+     }
+    ]
+   },
+   "nextEarnings": null
+  },
+  {
+   "ticker": "SPCX",
+   "name": "SpaceX",
+   "tier": "main",
+   "close": 128.2,
+   "1W": -7.05,
+   "1M": -4.52,
+   "3M": -13.35,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "BABA",
+   "name": "Alibaba",
+   "tier": "main",
+   "close": 86.44,
+   "1W": -1.81,
+   "1M": -21.02,
+   "3M": -23.67,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "AMZN",
+   "name": "Amazon",
+   "tier": "main",
+   "close": 255.26,
+   "1W": -1.34,
+   "1M": -1.56,
+   "3M": -1.26,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "ORCL",
+   "name": "Oracle",
+   "tier": "main",
+   "close": 94.8,
+   "1W": -14.16,
+   "1M": -18.35,
+   "3M": -40.29,
+   "why": {
+    "date": "2026-12-04",
+    "short": "OpenAI, a key customer, reported behind its revenue target",
+    "text": "Fell 9.5% after the Wall Street Journal reported that OpenAI, one of Oracle's most important customers, ended November about 20% below its internal revenue target. Oracle's credit default swaps also widened to a new peak.",
+    "verified": true,
+    "sources": [
+     {
+      "label": "Motley Fool, 4 Dec",
+      "url": "https://www.fool.com/investing/2026/12/04/why-oracle-stock-is-falling-today/"
+     },
+     {
+      "label": "Stock Analysis",
+      "url": "https://stockanalysis.com/news/oracle-worst-year-since-2001-debt-costs-record/"
+     }
+    ]
+   },
+   "nextEarnings": {
+    "date": "2026-12-14",
+    "timing": "after close",
+    "status": "estimated",
+    "source": {
+     "label": "Bullstory (Oracle has not confirmed)",
+     "url": "https://bullstory.io/en/stocks/orcl/earnings/2027-q2"
+    }
+   }
+  },
+  {
+   "ticker": "NBIS",
+   "name": "Nebius Group",
+   "tier": "main",
+   "close": 93.71,
+   "1W": -1.7,
+   "1M": -27.63,
+   "3M": -58.61,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "PLTR",
+   "name": "Palantir",
+   "tier": "second",
+   "close": 177.56,
+   "1W": 5.45,
+   "1M": 10.71,
+   "3M": 1.85,
+   "why": {
+    "date": "2026-12-01",
+    "short": "Bernstein and Stifel start coverage with buy ratings",
+    "text": "Jumped about 7% on 1 December after Bernstein began coverage at Outperform with a $274 target and Stifel at Buy with a $205 target, both citing long-term AI growth.",
+    "verified": true,
+    "sources": [
+     {
+      "label": "Motley Fool, 1 Dec",
+      "url": "https://fool.com/investing/2026/12/01/why-palantir-stock-just-popped"
+     },
+     {
+      "label": "InsiderFinance",
+      "url": "https://www.insiderfinance.io/news/palantir-rises-after-bernstein-sets-274-target"
+     }
+    ]
+   },
+   "nextEarnings": null
+  },
+  {
+   "ticker": "BSY",
+   "name": "Bentley Systems",
+   "tier": "second",
+   "close": 42.3,
+   "1W": 1.03,
+   "1M": -5.26,
+   "3M": 25.48,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "PRCT",
+   "name": "PROCEPT BioRobotics",
+   "tier": "second",
+   "close": 26.81,
+   "1W": 5.68,
+   "1M": 30.02,
+   "3M": 17.79,
+   "why": null,
+   "nextEarnings": null
+  },
+  {
+   "ticker": "PCOR",
+   "name": "Procore",
+   "tier": "second",
+   "close": 79.25,
+   "1W": 5.02,
+   "1M": 5.2,
+   "3M": 36.61,
+   "why": null,
+   "nextEarnings": {
+    "date": "2027-02-11",
+    "timing": null,
+    "status": "estimated",
+    "source": {
+     "label": "Seeking Alpha estimates",
+     "url": "https://seekingalpha.com/symbol/PCOR/earnings/estimates"
+    }
+   }
+  }
+ ],
+ "prices": [
+  {
+   "name": "Brent crude",
+   "unit": "$",
+   "close": 89.89,
+   "1W": -1.36
+  },
+  {
+   "name": "Gold",
+   "unit": "$",
+   "close": 3784.8,
+   "1W": 4.28
+  },
+  {
+   "name": "Bitcoin",
+   "unit": "$",
+   "close": 47596.61,
+   "1W": -20.17
+  },
+  {
+   "name": "Ether",
+   "unit": "$",
+   "close": 1434.64,
+   "1W": -13.66
+  }
+ ],
+ "crypto": {
+  "text": "Bitcoin fell below $50,000 on Friday for the first time since 2024 and was down 20% on the week to 7 December; Ether fell 14%. Reports link the sell-off to fears that quantum computers could break Bitcoin's encryption, the slide in AI stocks and weak US jobs data.",
+  "sources": [
+   {
+    "label": "Bitcoin Magazine",
+    "url": "https://bitcoinmagazine.com/markets/bitcoin-price-below-50000"
+   },
+   {
+    "label": "BeInCrypto",
+    "url": "https://beincrypto.com/bitcoin-crashes-below-50000-since-2024/"
+   }
+  ]
+ },
+ "headlines": [
+  {
+   "date": "2026-12-06",
+   "region": "Middle East",
+   "title": "Houthi drone hits Riyadh's Faisaliah Tower",
+   "summary": "A drone exploded against the tower's facade on Sunday, causing minor damage; on 3 December debris from an intercepted Houthi missile injured four people at another Riyadh office tower, Saudi authorities said.",
+   "why": "Attacks now reach the Saudi capital, raising the risk to Saudi oil sites and Gulf shipping.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Al Jazeera, 6 Dec",
+     "url": "https://www.aljazeera.com/news/2026/12/6/houthi-drone-strikes-iconic-riyadh-tower"
+    },
+    {
+     "label": "Khaleej Times, 6 Dec",
+     "url": "https://www.khaleejtimes.com/world/gulf/saudi-arabia-riyadh-tower-attack-houthis-december-6"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "region": "Israel",
+   "title": "Eisenkot tells Israel's president he has a coalition to replace Netanyahu",
+   "summary": "The coalition holds about 47 to 48 of 120 seats and still needs a Knesset vote; Netanyahu's office called the account \"fake news\".",
+   "why": "If the vote fails, the president could turn back to Netanyahu, or Israel could hold elections as early as January.",
+   "status": "developing",
+   "sources": [
+    {
+     "label": "Al-Monitor",
+     "url": "https://al-monitor.com/originals/2026/12/israels-eisenkot-announces-new-government-set-unseat-netanyahu"
+    },
+    {
+     "label": "SCMP",
+     "url": "https://scmp.com/news/world/middle-east/article/3377043/israels-eisenkot-announces-new-government-set-unseat-netanyahu"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "region": "Pakistan",
+   "title": "Militants kill eight at Barrick's Reko Diq copper-gold mine",
+   "summary": "Pakistan's government said eight people, including three foreigners, were killed before security forces ended the siege; the separatist Balochistan Liberation Front claimed the attack.",
+   "why": "Reko Diq is one of the world's largest undeveloped copper-gold projects, and the attack raises the risk for foreign investment in the region.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Al Jazeera, 5 Dec",
+     "url": "https://www.aljazeera.com/news/2026/12/5/reko-diq-attack-can-pakistan-protect-its-biggest-mining-bet"
+    },
+    {
+     "label": "IBTimes UK",
+     "url": "https://www.ibtimes.co.uk/pakistan-reko-diq-mining-project-hostage-attack-1836883"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "region": "Markets",
+   "title": "AI stocks sell off after report that OpenAI is behind its revenue targets",
+   "summary": "Nvidia fell 7.8% and Oracle 9.5% on Friday after the Wall Street Journal reported OpenAI ended November about 20% below its internal target.",
+   "why": "Puts the AI spending boom, the main driver of this year's stock gains, in question.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Motley Fool, 4 Dec",
+     "url": "https://www.fool.com/investing/2026/12/04/why-oracle-stock-is-falling-today/"
+    },
+    {
+     "label": "Business Today, 5 Dec",
+     "url": "https://businesstoday.com.my/2026/12/05/wall-street-slides-as-nvidia-fuels-fresh-ai-concerns"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "region": "US",
+   "title": "US payrolls fell unexpectedly in November",
+   "summary": "The surprise drop in jobs came days before the Federal Reserve's final rate decision of 2026.",
+   "why": "Weak hiring could make the Fed less willing to keep raising rates.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Reuters via Kitco, 4 Dec",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/wall-st-week-ahead-fed-interest-rate-outlook-set-test-us-stock-markets"
+    },
+    {
+     "label": "FXEmpire, week ahead",
+     "url": "https://fxempire.com/forecasts/article/the-week-ahead-fed-decision-cpi-and-broadcom-test-stock-market-rebound-1650084"
+    }
+   ]
+  }
+ ],
+ "markets": [
+  {
+   "date": "2026-12-09",
+   "title": "Fed decides on rates on Wednesday; markets expect a hike",
+   "summary": "The final meeting of 2026 runs 8 to 9 December. The Fed raised rates in September for the first time in three years and held at 3.75 to 4% in October.",
+   "impact": "A hike, or a signal of more in 2027, would weigh on stocks and bonds; a pause would support them.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Reuters via Kitco, 4 Dec",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/wall-st-week-ahead-fed-interest-rate-outlook-set-test-us-stock-markets"
+    },
+    {
+     "label": "FXEmpire, week ahead",
+     "url": "https://fxempire.com/forecasts/article/the-week-ahead-fed-decision-cpi-and-broadcom-test-stock-market-rebound-1650084"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "title": "Nvidia's quarterly report is late, with an SEC extension ending 9 December",
+   "summary": "Nvidia told the SEC it could not file its 10-Q on time and that earlier internal-control assessments should no longer be relied on.",
+   "impact": "Nvidia is the largest AI stock; any restatement or further delay would hit chip stocks and the Nasdaq.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "label": "Motley Fool, 4 Dec",
+     "url": "https://www.fool.com/investing/2026/12/04/why-nvidia-just-dropped-again/"
+    },
+    {
+     "label": "Bloomberg Tax, 4 Dec",
+     "url": "https://news.bloombergtax.com/financial-accounting/nvidia-slides-after-openai-fears-slow-10-q-add-to-anxiety-1"
+    }
+   ]
+  }
+ ],
+ "comingUp": [
+  {
+   "date": "2026-12-09",
+   "event": "Federal Reserve rate decision",
+   "why": "The last of 2026, with new projections for 2027",
+   "sources": [
+    {
+     "label": "Reuters via Kitco, 4 Dec",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/wall-st-week-ahead-fed-interest-rate-outlook-set-test-us-stock-markets"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "event": "Nvidia's SEC filing extension ends",
+   "why": "Its delayed quarterly report is due",
+   "sources": [
+    {
+     "label": "Bloomberg Tax, 4 Dec",
+     "url": "https://news.bloombergtax.com/financial-accounting/nvidia-slides-after-openai-fears-slow-10-q-add-to-anxiety-1"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "event": "US consumer prices (CPI) for November",
+   "why": "Previews disagree on the forecast; the figure will steer rate expectations",
+   "sources": [
+    {
+     "label": "Reuters via Kitco, 4 Dec",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-04/wall-st-week-ahead-fed-interest-rate-outlook-set-test-us-stock-markets"
+    }
+   ]
+  }
+ ],
+ "wars": [
+  {
+   "theatre": "Russia–Ukraine",
+   "points": [
+    {
+     "date": "2026-12-04",
+     "text": "EU, NATO, European and Ukrainian representatives said they are aligned and ready to negotiate with Russia.",
+     "status": "single-source",
+     "sources": [
+      {
+       "label": "ISW, 5 Dec",
+       "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-5-2026"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "text": "Russia kept up winter strikes on Ukraine's energy system and cities; an attack on Kyiv set cars alight near the National Opera.",
+     "status": "single-source",
+     "sources": [
+      {
+       "label": "Le Temps, 30 Nov – 2 Dec",
+       "url": "https://www.letemps.ch/en/world/war-against-ukraine-our-coverage-from-30-november-to-2-december-2026"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "text": "Ukraine's military intelligence chief says Ukrainian forces struck Russia's 20 largest oil refineries at least once between January and November (Ukrainian claim).",
+     "status": "single-source",
+     "sources": [
+      {
+       "label": "ISW, 5 Dec",
+       "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-5-2026"
+      }
+     ]
+    }
+   ],
+   "marketAngle": "Strikes on Russian refineries keep fuel supply tight; real peace talks would weigh on oil and lift European stocks."
+  },
+  {
+   "theatre": "Iran",
+   "points": [
+    {
+     "date": "2026-12-06",
+     "text": "CIA Director John Ratcliffe said Iran will lose all its oil revenue by the end of December, according to Iran International.",
+     "status": "single-source",
+     "sources": [
+      {
+       "label": "Iran International",
+       "url": "https://www.iranintl.com/en/202612062000"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-06",
+     "text": "The Iran-backed Houthis' drone strike on Riyadh followed their threat to hit the Faisaliah Tower and Aramco's operations centre if Saudi Arabia attacked Sanaa.",
+     "status": "confirmed",
+     "sources": [
+      {
+       "label": "Al Jazeera, 6 Dec",
+       "url": "https://www.aljazeera.com/news/2026/12/6/houthi-drone-strikes-iconic-riyadh-tower"
+      },
+      {
+       "label": "Khaleej Times, 6 Dec",
+       "url": "https://www.khaleejtimes.com/world/gulf/saudi-arabia-riyadh-tower-attack-houthis-december-6"
+      }
+     ]
+    }
+   ],
+   "marketAngle": "Iranian exports and Strait of Hormuz security feed directly into oil prices."
+  },
+  {
+   "theatre": "Yemen and the Red Sea",
+   "points": [
+    {
+     "date": "2026-12-06",
+     "text": "A Houthi drone hit Riyadh's Faisaliah Tower; the Saudi-led coalition said there were no injuries. The Houthis called it retaliation for Saudi strikes in Yemen.",
+     "status": "confirmed",
+     "sources": [
+      {
+       "label": "Al Jazeera, 6 Dec",
+       "url": "https://www.aljazeera.com/news/2026/12/6/houthi-drone-strikes-iconic-riyadh-tower"
+      },
+      {
+       "label": "Khaleej Times, 6 Dec",
+       "url": "https://www.khaleejtimes.com/world/gulf/saudi-arabia-riyadh-tower-attack-houthis-december-6"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "text": "Debris from an intercepted Houthi missile hit a Riyadh office tower, injuring four people, Saudi authorities said.",
+     "status": "confirmed",
+     "sources": [
+      {
+       "label": "Al Jazeera, 3 Dec",
+       "url": "https://www.aljazeera.com/news/2026/12/3/four-hurt-in-saudi-arabia-as-debris-from-houthi-missile-hits-riyadh-tower"
+      },
+      {
+       "label": "SCMP",
+       "url": "https://scmp.com/news/world/middle-east/article/3376649/riyadh-office-tower-damaged-4-injured-latest-houthi-missile-attack"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-05",
+     "text": "Bab al-Mandeb crossings reached 1,380 in November, the most since December 2023 (Lloyd's List figures).",
+     "status": "single-source",
+     "sources": [
+      {
+       "label": "Al Jazeera, 5 Dec",
+       "url": "https://www.aljazeera.com/news/2026/12/5/how-are-ships-getting-through-bab-al-mandeb-despite-houthi-threat"
+      }
+     ]
+    }
+   ],
+   "marketAngle": "Saudi crude now flows heavily through the Red Sea via Yanbu, so strikes on Saudi sites and ports are a direct oil-supply risk."
+  }
+ ]
+}
+</script>
+
+<header class="viewer"><div class="col"><span class="wordmark">Weekly brief</span><span class="viewer-right"><span class="viewer-meta" id="viewer-meta"></span><span class="seg theme" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></span></div></header>
+<div class="mast"><div class="col">
+  <h1 id="title"></h1>
+  <p class="sub" id="generated"></p>
+  <p class="finding" id="finding"></p>
+  <p class="mood" id="mood"></p>
+</div></div>
+<main class="col">
+  <div class="notice" id="notice" role="note" hidden></div>
+  <div class="stack">
+   <div class="chapter ch-mk">
+    <h2 class="band" id="h-markets">Markets this week</h2>
+    <section class="card" aria-labelledby="h-alerts"><div class="card-head"><h2 id="h-alerts">Needs attention</h2><p class="cap">Watchlist moves over 10% in a week, and guidance changes since the last brief</p></div><ul class="alerts" id="alerts"></ul></section>
+    <section class="grid4" id="stats" aria-label="Markets this week"></section>
+    <section class="grid4" id="prices" aria-label="Oil, gold and crypto this week"></section>
+    <p class="crypto" id="crypto"></p>
+   </div>
+
+   <div class="chapter ch-wd">
+    <h2 class="band" id="h-world">The world this week</h2>
+    <section class="card" aria-labelledby="h-head"><div class="card-head"><h2 id="h-head">Headlines</h2><p class="cap">The week's most important world stories</p></div><ul class="stories lead" id="headlines"></ul></section>
+    <section class="card" aria-labelledby="h-mk"><div class="card-head"><h2 id="h-mk">Could move markets</h2><p class="cap">News with a likely effect on the world economy or stock markets</p></div><ul class="stories" id="markets"></ul><h3>Coming up</h3><ul class="cal" id="cal"></ul></section>
+    <div class="grid3 wars" id="wars"></div>
+   </div>
+
+   <div class="chapter ch-wl">
+    <h2 class="band" id="h-watch">Your watchlist</h2>
+    <div class="controls" role="group" aria-label="Chart and table settings">
+      <div class="seg" id="period" role="group" aria-label="Period"></div>
+      <div class="seg" id="mode" role="group" aria-label="Compare"></div>
+    </div>
+    <div class="grid3">
+      <section class="card span2 chart-card" aria-labelledby="h-chart"><div class="card-head"><h2 id="h-chart"></h2><p class="cap" id="chart-cap"></p></div><div class="plot" id="plot"></div></section>
+      <div class="side">
+        <section class="card" aria-labelledby="h-why"><div class="card-head"><h2 id="h-why">Why it moved</h2><p class="cap">This week's move, with a dated source</p></div><div class="chips" id="chips" role="group" aria-label="Company"></div><div class="why" id="why" aria-live="polite"></div></section>
+        <section class="card grow" aria-labelledby="h-earn"><div class="card-head"><h2 id="h-earn">Earnings coming up</h2><p class="cap" id="earn-cap"></p></div><ul class="earn" id="earn"></ul></section>
+      </div>
+    </div>
+    <section class="card" aria-labelledby="h-table"><div class="card-head"><h2 id="h-table">Watchlist</h2><p class="cap" id="table-cap"></p></div><div class="table-wrap"><table id="table"></table></div></section>
+   </div>
+  </div>
+</main>
+<footer class="foot"><div class="col"><div class="foot-name">Weekly brief</div><div id="sources-head">Sources</div><ul id="sources"></ul><p>Confirmed means two or more independent original reports. War claims are attributed to whoever made them. Information only, not investment advice.</p></div></footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+(() => {
+  // Light or dark: follows the computer until a button is pressed, then remembers the choice.
+  const root = document.documentElement, host = document.getElementById('theme');
+  const sys = () => (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  let saved = null; try { saved = localStorage.getItem('brief-theme'); } catch (e) {}
+  const apply = (t) => { if (t) root.dataset.theme = t; const cur = t || sys();
+    host.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === cur))); };
+  apply(saved);
+  host.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; apply(b.dataset.t); try { localStorage.setItem('brief-theme', b.dataset.t); } catch (err) {} });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!root.dataset.theme) apply(null); });
+})();
+</script>
+<script>
+(() => {
+  const MINUS = '−', $ = (id) => document.getElementById(id);
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const link = (src) => { if (!src || !/^https:\/\//.test(src.url || '')) return el('span', null, src && src.label ? src.label : ''); const a = el('a', null, src.label || src.url); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const nf = (d) => new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = (v, d = 1, unit = '%') => { if (typeof v !== 'number' || !isFinite(v)) return '\u2014'; const r = Math.round(v * 10 ** d) / 10 ** d; return (r > 0 ? '+' : r < 0 ? MINUS : '') + nf(d).format(Math.abs(r)) + unit; };
+  const day = (iso, wd = false) => { if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return ''; const t = new Date(iso.slice(0, 10) + 'T12:00:00Z'); if (isNaN(t)) return ''; return t.toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, wd ? { weekday: 'short' } : {})); };
+  const span = (w) => w ? `${day(w.from)} – ${day(w.to)}` : '';
+  const tri = (v) => (typeof v !== 'number' || Math.round(v * 10) === 0) ? el('span') : el('span', 'tri ' + (v > 0 ? 'up' : 'down'));
+  const PERIODS = [['1W', '1 week'], ['1M', '1 month'], ['3M', '3 months']];
+  const PNAME = Object.fromEntries(PERIODS);
+
+  let D;
+  try { D = JSON.parse($('brief-data').textContent); }
+  catch (e) { $('title').textContent = 'Weekly brief'; const n = $('notice'); n.hidden = false; n.textContent = 'This brief’s data could not be read, so nothing is shown. Run the brief again.'; return; }
+  const stocks = (D.stocks || []).filter((s) => s && s.ticker);
+  const idx = (t) => (D.indices || []).find((i) => i.ticker === t) || {};
+  const spx = idx('^GSPC');
+  const state = { period: '1W', mode: 'abs', sel: null };
+  const movers = stocks.filter((s) => s['1W'] != null).sort((a, b) => Math.abs(b['1W']) - Math.abs(a['1W']));
+  state.sel = movers.length ? movers[0].ticker : (stocks[0] || {}).ticker;
+  const valueOf = (s) => { const v = s[state.period]; if (v == null) return null; if (state.mode === 'abs') return v; const b = spx[state.period]; return b == null ? null : v - b; };
+
+  try {
+  // Header
+  $('title').textContent = D.title || 'Weekly brief';
+  $('viewer-meta').textContent = D.pricesAsOf ? `Closing prices to ${day(D.pricesAsOf, true)}` : '';
+  $('generated').textContent = [D.generated ? 'Generated ' + D.generated : null, D.pricesSource ? 'prices from ' + D.pricesSource.label : null].filter(Boolean).join(' · ');
+  $('finding').textContent = D.finding || '';
+  if (D.mood && D.mood.text) { const m = $('mood'); m.append(D.mood.text + ' '); if (D.mood.source) { m.append('('); m.append(link(D.mood.source)); m.append(')'); } }
+  if (D.notice) { $('notice').hidden = false; $('notice').textContent = D.notice; }
+
+  // Alerts: big moves are computed here from the data; guidance changes come from the run.
+  const alerts = $('alerts');
+  const bigMoves = movers.filter((s) => Math.abs(s['1W']) > 10);
+  bigMoves.forEach((s) => {
+    const li = el('li'); const mv = el('span', 'move num' + (typeof s['1W'] === 'number' && Math.round(s['1W'] * 10) !== 0 ? (s['1W'] > 0 ? ' is-up' : ' is-down') : '')); mv.append(tri(s['1W']), signed(s['1W']));
+    const who = el('span', 'who', s.name + ' '); who.append(el('span', null, s.ticker));
+    const line = el('span', 'line', s.why && s.why.short ? s.why.short : 'Cause not found yet');
+    const src = el('span', 'src'); if (s.why && s.why.sources && s.why.sources[0]) src.append(link(s.why.sources[0]));
+    li.append(mv, who, line, src); alerts.append(li);
+  });
+  (D.guidance || []).forEach((g) => {
+    const s = stocks.find((x) => x.ticker === g.ticker) || { name: g.ticker, ticker: g.ticker };
+    const li = el('li'); const kind = el('span'); kind.append(el('span', 'pill', 'Guidance'));
+    const who = el('span', 'who', s.name + ' '); who.append(el('span', null, s.ticker));
+    const line = el('span', 'line', (g.date ? day(g.date, true) + ': ' : '') + g.text);
+    const src = el('span', 'src'); if (g.source) src.append(link(g.source));
+    li.append(kind, who, line, src); alerts.append(li);
+  });
+  if (!alerts.children.length) alerts.append(el('li', 'empty', 'No moves over 10% and no guidance changes this week.'));
+
+  // Stats
+  const stats = $('stats'), w1 = (D.windows || {})['1W'];
+  const stat = (label, value, note) => { const c = el('div', 'card stat'); c.append(el('div', 'label', label), el('div', 'value num' + (/^\+\d/.test(value) ? ' pos' : /^[\u2212-]\d/.test(value) ? ' neg' : ''), value), el('div', 'note', note)); stats.append(c); };
+  stat('S&P 500, 1 week', signed(spx['1W']), spx.close != null ? nf(2).format(spx.close) + ' at close' : '—');
+  const nq = idx('^IXIC'); stat('Nasdaq, 1 week', signed(nq['1W']), nq.close != null ? nf(2).format(nq.close) + ' at close' : '—');
+  const vix = idx('^VIX');
+  stat('VIX, the fear gauge', vix.close != null ? nf(2).format(vix.close) : '—', vix.prevWeekClose != null ? signed(vix.close - vix.prevWeekClose, 2, '') + ' points on the week' : '');
+  const wk = stocks.map((s) => s['1W']).filter((v) => v != null);
+  stat('Watchlist, 1 week', wk.length ? signed(wk.reduce((a, b) => a + b, 0) / wk.length) : '—', `Average of ${wk.length} stocks, equal weight`);
+
+  // Controls
+  const seg = (host, items, key) => { host.replaceChildren(...items.map(([k, label]) => { const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(state[key] === k)); b.onclick = () => { state[key] = k; renderAll(); }; return b; })); };
+
+  // Chart
+  const tip = $('tip');
+  const showTip = (s, v, target, ev) => {
+    tip.replaceChildren(el('strong', null, state.mode === 'abs' ? signed(v) : signed(v, 1, ' pts')), el('div', 'who', `${s.name} · ${s.ticker}`),
+      el('div', 'when', state.mode === 'abs' ? `${PNAME[state.period]}, ${span((D.windows || {})[state.period])}` : `vs S&P 500 over ${PNAME[state.period]}: stock ${signed(s[state.period])}, S&P ${signed(spx[state.period])}`));
+    tip.hidden = false;
+    const r = target.getBoundingClientRect(), x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top;
+    const tw = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, x - tw / 2)) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + 'px';
+  };
+  const hideTip = () => { tip.hidden = true; };
+  function niceTicks(lo, hi) {
+    if (!(hi - lo > 1e-9)) { lo -= 1; hi += 1; }
+    const raw = (hi - lo) / 5 || 1, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+    const out = []; for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step / 2; v += step) out.push(+v.toFixed(6)); return out;
+  }
+  function renderChart() {
+    const p = state.period, abs = state.mode === 'abs';
+    $('h-chart').textContent = abs ? `Returns, ${PNAME[p]}` : `Return against the S&P 500, ${PNAME[p]}`;
+    $('chart-cap').textContent = abs ? `${span((D.windows || {})[p])}. Line marks the S&P 500 (${signed(spx[p])}).` : `${span((D.windows || {})[p])}. Bars show the stock’s return minus the S&P 500’s, in percentage points.`;
+    const vals = stocks.map((s) => valueOf(s)).filter((v) => v != null);
+    if (!vals.length) { $('plot').replaceChildren(el('p', 'empty', abs ? 'No returns could be fetched for this period.' : 'The S&P 500 return is missing, so this comparison can\u2019t be shown.')); return; }
+    if (abs && spx[p] != null) vals.push(spx[p]);
+    const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals)), lo = ticks[0], hi = ticks[ticks.length - 1];
+    const pos = (v) => (v - lo) / (hi - lo); // 0..1 across the track
+    const X = (f) => `calc(var(--label-col) + var(--label-room) + (100% - var(--label-col) - 2 * var(--label-room)) * ${f})`;
+    const plot = $('plot'); plot.replaceChildren();
+    ticks.forEach((t) => { const g = el('div', 'gl' + (t === 0 ? ' zero' : '')); g.style.left = X(pos(t)); plot.append(g); const lab = el('div', 'tick', t === 0 ? '0' : signed(t, Number.isInteger(t) ? 0 : 1, abs ? '%' : '')); lab.style.left = X(pos(t)); plot.append(lab); });
+    if (abs && spx[p] != null) { const r = el('div', 'ref'); r.style.left = X(pos(spx[p])); const rl = el('div', 'ref-label', `S&P 500 ${signed(spx[p])}`); rl.style.left = X(pos(spx[p])); rl.style.transform = pos(spx[p]) > 0.7 ? 'translateX(-100%)' : 'translateX(-4px)'; plot.append(r, rl); }
+    const rows = el('div', 'rows');
+    [['main', 'Main watchlist'], ['second', 'Second tier']].forEach(([tier, label]) => {
+      const list = stocks.filter((s) => s.tier === tier); if (!list.length) return;
+      rows.append(el('div', 'group', label));
+      list.slice().sort((a, b) => (valueOf(b) ?? -1e9) - (valueOf(a) ?? -1e9)).forEach((s) => {
+        const v = valueOf(s), row = el('div', 'row' + (s.ticker === state.sel ? ' sel' : '')), track = el('div', 'track');
+        row.append(el('span', 'tk', s.ticker), track);
+        if (v == null) { const d = el('span', 'val dash', 'no data'); d.style.left = `calc(${pos(0) * 100}% + 6px)`; track.append(d); rows.append(row); return; }
+        const a = pos(0), b = pos(v), bar = el('button', 'bar ' + (v >= 0 ? 'up' : 'down'));
+        bar.type = 'button'; bar.style.left = Math.min(a, b) * 100 + '%'; bar.style.width = Math.max(Math.abs(b - a) * 100, 0.4) + '%';
+        bar.setAttribute('aria-label', `${s.name}, ${s.ticker}: ${abs ? signed(v) : signed(v, 1, ' points against the S&P 500')} over ${PNAME[p]}. Show why it moved.`);
+        bar.onpointermove = (e) => showTip(s, v, bar, e); bar.onpointerleave = hideTip; bar.onfocus = () => showTip(s, v, bar); bar.onblur = hideTip;
+        bar.onclick = () => { state.sel = s.ticker; renderChart(); renderWhy(); };
+        const val = el('span', 'val', abs ? signed(v) : signed(v, 1, ' pts'));
+        if (v >= 0) val.style.left = `calc(${b * 100}% + 6px)`; else { val.style.right = `calc(${(1 - b) * 100}% + 6px)`; }
+        track.append(bar, val); rows.append(row);
+      });
+    });
+    plot.append(rows);
+  }
+
+  // Why it moved
+  function renderWhy() {
+    const chips = $('chips');
+    chips.replaceChildren(...stocks.map((s) => { const b = el('button', null, s.ticker); b.type = 'button'; b.title = s.name; b.setAttribute('aria-pressed', String(s.ticker === state.sel)); b.onclick = () => { state.sel = s.ticker; renderChart(); renderWhy(); }; return b; }));
+    const s = stocks.find((x) => x.ticker === state.sel), box = $('why'); box.replaceChildren(); if (!s) return;
+    const h = el('h3', null, s.name + ' '); h.append(el('span', null, s.ticker)); box.append(h);
+    const mv = el('p', 'move num'); if (s['1W'] != null) mv.append(tri(s['1W'])); mv.append(`${signed(s['1W'])} this week`); box.append(mv);
+    const w = s.why;
+    if (!w || !w.text) { box.append(el('p', 'empty', 'No explanation was found for this week’s move.')); return; }
+    const t = el('p', 'text'); if (w.date) t.append(el('span', 'date', day(w.date, true) + '. ')); t.append(w.text); box.append(t);
+    if (w.verified === false) { const n = el('p'); n.append(el('span', 'pill warn', 'Cause not verified')); box.append(n); }
+    if (w.sources && w.sources.length) { const ul = el('ul', 'srcs'); w.sources.forEach((src) => { const li = el('li'); li.append(link(src)); ul.append(li); }); box.append(ul); }
+  }
+
+  // Table: the chart's numbers in full, plus the indices for reference
+  function renderTable() {
+    $('table-cap').textContent = `Closing prices to ${D.pricesAsOf ? day(D.pricesAsOf, true) : '—'}, in US dollars`;
+    const t = $('table'); t.replaceChildren();
+    const thead = el('thead'), hr = el('tr');
+    ['Company', 'Close', '1 week', '1 month', '3 months', 'Next earnings'].forEach((h, i) => { const th = el('th', i >= 2 && i <= 4 && PERIODS[i - 2][0] === state.period ? 'on' : null, h); th.scope = 'col'; hr.append(th); });
+    thead.append(hr); t.append(thead);
+    const cell = (v) => { const td = el('td', typeof v === 'number' && Math.round(v * 10) !== 0 ? (v > 0 ? 'pos' : 'neg') : null); if (v == null) td.append(el('span', 'dash', '—')); else td.append(tri(v), signed(v)); return td; };
+    const body = el('tbody');
+    stocks.forEach((s) => {
+      const tr = el('tr'), c0 = el('td'); c0.append(el('span', 'name', s.name), el('span', 'tick', s.ticker)); tr.append(c0);
+      tr.append(el('td', null, s.close != null ? '$' + nf(2).format(s.close) : '—'), cell(s['1W']), cell(s['1M']), cell(s['3M']));
+      const e = s.nextEarnings, td = el('td'); td.append(e && e.date ? el('span', null, day(e.date) + (e.status === 'confirmed' ? '' : ' (est.)')) : el('span', 'dash', '—')); tr.append(td);
+      body.append(tr);
+    });
+    const ib = el('tbody');
+    ['^GSPC', '^IXIC'].forEach((k) => { const i = idx(k); if (i.close == null && i['1W'] == null && i['1M'] == null && i['3M'] == null) return; const tr = el('tr', 'index'); tr.append(el('td', null, i.name), el('td', null, typeof i.close === 'number' ? nf(2).format(i.close) : '—'), cell(i['1W']), cell(i['1M']), cell(i['3M']), el('td', null, '')); ib.append(tr); });
+    t.append(body, ib);
+  }
+
+  // Earnings in the next 21 days after the price date
+  function renderEarnings() {
+    const from = D.pricesAsOf ? new Date(D.pricesAsOf + 'T12:00:00Z') : new Date(), to = new Date(from.getTime() + 21 * 864e5);
+    $('earn-cap').textContent = `Watchlist reports from ${day(from.toISOString().slice(0, 10))} to ${day(to.toISOString().slice(0, 10))}`;
+    const list = stocks.filter((s) => s.nextEarnings && s.nextEarnings.date).filter((s) => { const d = new Date(s.nextEarnings.date + 'T12:00:00Z'); return d > from && d <= to; })
+      .sort((a, b) => a.nextEarnings.date.localeCompare(b.nextEarnings.date));
+    const ul = $('earn'); ul.replaceChildren();
+    if (!list.length) { ul.append(el('li', 'empty', 'No watchlist earnings in the next three weeks.')); return; }
+    list.forEach((s) => { const e = s.nextEarnings, li = el('li'), who = el('span'); who.append(el('span', null, `${s.name} `), el('span', 'dash', s.ticker));
+      const meta = el('div', 't', [e.timing, e.status === 'confirmed' ? 'confirmed' : 'estimated'].filter(Boolean).join(', ')); who.append(meta);
+      if (e.source) { const src = el('div', 't'); src.append(link(e.source)); who.append(src); }
+      li.append(el('span', 'd', day(e.date, true)), who); ul.append(li); });
+  }
+
+  // World: prices, crypto, headlines, market news, calendar, wars
+  const badges = (x) => { const st = x.status, n = (x.sources || []).length, out = [];
+    if (st === 'confirmed' || st === 'data') return out;
+    if (st === 'developing') { out.push(el('span', 'pill warn', 'Developing')); if (n < 2) out.push(el('span', 'pill warn', 'Single source')); }
+    else if (st === 'single-source') out.push(el('span', 'pill warn', 'Single source'));
+    else out.push(el('span', 'pill warn', 'Unverified'));
+    return out; };
+  const links = (list) => { const p = el('p', 'links'); (list || []).forEach((x) => p.append(link(x))); return p; };
+  const px = $('prices');
+  (D.prices || []).forEach((x) => { const c = el('div', 'card stat'), n = el('div', 'note' + (typeof x['1W'] === 'number' && Math.round(x['1W'] * 10) !== 0 ? (x['1W'] > 0 ? ' pos' : ' neg') : ''));
+    c.dataset.asset = String(x.name || '').split(' ')[0].toLowerCase();
+    n.append(tri(x['1W']), `${signed(x['1W'])} on the week`);
+    c.append(el('div', 'label', x.name), el('div', 'value num', typeof x.close === 'number' ? (x.unit || '') + nf(x.close >= 1000 ? 0 : 2).format(x.close) : '—'), n); px.append(c); });
+  const cr = $('crypto'); cr.append(el('b', null, 'Crypto. '));
+  if (D.crypto && D.crypto.text) { cr.append(D.crypto.text + ' '); (D.crypto.sources || []).forEach((x) => cr.append(link(x), ' ')); } else cr.append('No notable crypto news this week.');
+  const stories = (host, list, empty) => {
+    if (!list || !list.length) { host.append(el('li', 'empty', empty)); return; }
+    list.forEach((x) => { const li = el('li'), body = el('div'); body.append(el('div', 't', x.title || ''));
+      if (x.summary) body.append(el('p', 's', x.summary)); const why = x.why || x.impact; if (why) body.append(el('p', 'w', why)); body.append(links(x.sources));
+      const st = el('div', 'badges'); st.append(...badges(x));
+      li.append(el('div', 'd', [day(x.date, true), x.region].filter(Boolean).join('\n')), body, st); host.append(li); });
+  };
+  stories($('headlines'), D.headlines, 'No headlines were gathered for this week.');
+  stories($('markets'), D.markets, 'Nothing this week looked likely to move markets.');
+  const cal = $('cal');
+  if (!D.comingUp || !D.comingUp.length) cal.append(el('li', 'empty', 'No major scheduled events found for the coming week.'));
+  else D.comingUp.forEach((c) => { const li = el('li'), b = el('div', null, c.event || ''); if (c.why) b.append(el('div', 'muted', c.why)); if (c.sources && c.sources.length) b.append(links(c.sources)); li.append(el('span', 'd', day(c.date, true)), b); cal.append(li); });
+  const wars = $('wars');
+  (D.wars || []).forEach((w) => { const c = el('section', 'card war'), head = el('div', 'card-head'); head.append(el('h2', null, w.theatre || ''), el('p', 'cap', 'What changed this week')); c.append(head);
+    const ul = el('ul', 'points');
+    if (!w.points || !w.points.length) ul.append(el('li', 'empty', 'No significant change found this week.'));
+    else w.points.forEach((p) => { const li = el('li'), t = el('div'); if (p.date) t.append(el('span', 'd', day(p.date, true) + '. ')); t.append(p.text || ''); li.append(t);
+      const meta = el('div', 'meta'); meta.append(...badges(p)); (p.sources || []).forEach((x) => { const sp = el('span', 'links'); sp.append(link(x)); meta.append(sp); }); li.append(meta); ul.append(li); });
+    c.append(ul); if (w.marketAngle) { const a = el('p', 'angle'); a.append(el('b', null, 'Market angle. '), w.marketAngle); c.append(a); } wars.append(c); });
+
+  // Sources, each listed once
+  const seen = new Set(), srcList = $('sources');
+  const addSrc = (s) => { if (!s || !s.url || seen.has(s.url)) return; seen.add(s.url); const li = el('li'); li.append(link(s)); srcList.append(li); };
+  addSrc(D.pricesSource); if (D.mood) addSrc(D.mood.source);
+  stocks.forEach((s) => { (s.why && s.why.sources || []).forEach(addSrc); if (s.nextEarnings) addSrc(s.nextEarnings.source); });
+  (D.guidance || []).forEach((g) => addSrc(g.source));
+  [...(D.headlines || []), ...(D.markets || []), ...(D.comingUp || [])].forEach((x) => (x.sources || []).forEach(addSrc));
+  (D.wars || []).forEach((w) => (w.points || []).forEach((p) => (p.sources || []).forEach(addSrc)));
+  if (D.crypto) (D.crypto.sources || []).forEach(addSrc);
+
+  function renderAll() { seg($('period'), PERIODS, 'period'); seg($('mode'), [['abs', 'Return'], ['rel', 'vs S&P 500']], 'mode'); renderChart(); renderWhy(); renderTable(); }
+  renderAll(); renderEarnings();
+  window.addEventListener('scroll', hideTip, { passive: true });
+  } catch (e) { const n = $('notice'); n.hidden = false; n.textContent = 'Part of this brief could not be shown because some of its data is malformed.'; }
+})();
+</script>
+</body>
+</html>
