@@ -10,6 +10,10 @@
       Checks the AI-written news.json, merges it with prices.json (numbers always come from
       prices.json), escapes it safely and writes the finished page from weekly-brief-template.html.
 
+  Friday extra:  ahead --out ahead.json
+      Next earnings date for every watchlist stock and the coming week's key calendar (for comingUp);
+      page reads ahead.json and uses its earnings dates unless news.json has a company-confirmed one.
+
   Monday prep:  prices  ->  week --prices prices.json --out week.json  ->  prep --week week.json --watch watch.json
       week: this week's watchlist earnings plus the largest companies reporting, high-impact economic
       events in the US, euro area, UK, China and Japan (Lisbon times), market holidays, early closes and
@@ -260,6 +264,8 @@ def cmd_page(args):
     prices_as_of = dt.date.fromisoformat(P["pricesAsOf"])
     c = Checker(news_from, today, prices_as_of)
     soon = today + dt.timedelta(days=21)
+    ahead_path = Path(args.ahead)
+    script_earnings = json.loads(ahead_path.read_text()).get("nextEarnings", {}) if ahead_path.exists() else {}
 
     if not isinstance(N.get("finding"), str) or not N["finding"].strip():
         c.bad("finding", "missing")
@@ -304,7 +310,10 @@ def cmd_page(args):
             if why is not None and not isinstance(why.get("verified"), bool):
                 c.bad(f"watchlist.{s['ticker']}.why", "verified must be true or false")
         ne = w.get("nextEarnings")
-        if ne is not None:
+        mine = script_earnings.get(s["ticker"])
+        if mine and not (isinstance(ne, dict) and ne.get("status") == "confirmed"):
+            ne = mine  # the script's date wins unless the AI found the company's own announcement
+        elif ne is not None:
             where = f"watchlist.{s['ticker']}.nextEarnings"
             if not isinstance(ne, dict):
                 c.bad(where, "must be an object or null"); ne = None
@@ -434,13 +443,8 @@ def money_to_float(v):
     return float(digits) if digits else 0.0
 
 
-def cmd_week(args):
-    P = json.loads(Path(args.prices).read_text())
-    today = dt.datetime.now(LISBON).date()
-    monday = today + dt.timedelta(days=(7 - today.weekday()) % 7) if today.weekday() >= 5 else today - dt.timedelta(days=today.weekday())
-    if args.week_of:
-        monday = dt.date.fromisoformat(args.week_of); monday -= dt.timedelta(days=monday.weekday())
-    days = [monday + dt.timedelta(days=i) for i in range(5)]
+def fetch_calendar(days, n_giants):
+    """Nasdaq earnings (watchlist + the n_giants largest) and economic events for the given weekdays, Lisbon time."""
     notes, watch_syms = [], {s for s, *_ in STOCKS}
     names = {s: n for s, n, *_ in STOCKS}
 
@@ -460,14 +464,14 @@ def cmd_week(args):
                                     "epsForecast": clean(r.get("epsForecast")), "marketCap": cap, "watchlist": sym in watch_syms})
         earnings[d].sort(key=lambda e: (not e["watchlist"], -e["marketCap"]))
     giants = sorted([e for d in days for e in earnings[d] if not e["watchlist"] and e["marketCap"] >= GIANT], key=lambda e: -e["marketCap"])
-    keep_giants = {e["ticker"] for e in giants[:args.giants]}
+    keep_giants = {e["ticker"] for e in giants[:n_giants]}
     all_big = [{**e, "date": d.isoformat()} for d in days for e in earnings[d]]
     for d in days:
         earnings[d] = [e for e in earnings[d] if e["watchlist"] or e["ticker"] in keep_giants]
 
     # Economic events: the API's date D lists the events of D-1 (New York time), so query one day later.
     events, all_events = {d: [] for d in days}, []
-    for q in [monday] + [d + dt.timedelta(days=1) for d in days]:
+    for q in [days[0]] + [d + dt.timedelta(days=1) for d in days]:
         event_day_ny = q - dt.timedelta(days=1)
         try:
             rows = (get(f"https://api.nasdaq.com/api/calendar/economicevents?date={q.isoformat()}").get("data") or {}).get("rows") or []
@@ -506,6 +510,17 @@ def cmd_week(args):
     for d in days:
         events[d].sort(key=lambda e: (not e["time"][0].isdigit(), e["time"]))
     all_events.sort(key=lambda e: (e["date"], not e["time"][0].isdigit(), e["time"]))
+    return earnings, events, all_events, all_big, keep_giants, notes
+
+
+def cmd_week(args):
+    P = json.loads(Path(args.prices).read_text())
+    today = dt.datetime.now(LISBON).date()
+    monday = today + dt.timedelta(days=(7 - today.weekday()) % 7) if today.weekday() >= 5 else today - dt.timedelta(days=today.weekday())
+    if args.week_of:
+        monday = dt.date.fromisoformat(args.week_of); monday -= dt.timedelta(days=monday.weekday())
+    days = [monday + dt.timedelta(days=i) for i in range(5)]
+    earnings, events, all_events, all_big, keep_giants, notes = fetch_calendar(days, args.giants)
 
     idx = {i["ticker"]: i for i in P["indices"]}
     wk = [s["1W"] for s in P["stocks"] if isinstance(s.get("1W"), (int, float))]
@@ -562,15 +577,60 @@ def cmd_prep(args):
     print(f"wrote {out} | watch items: {len(data['watch'])} | single-source or developing: {flagged}")
 
 
+# ---------- ahead (Friday brief: next earnings and the coming week) ----------
+
+def next_earnings(sym):
+    """The next earnings date Nasdaq lists for one stock (its vendor's estimate), or None."""
+    d = (get(f"https://api.nasdaq.com/api/analyst/{urllib.parse.quote(sym)}/earnings-date").get("data") or {})
+    m = re.search(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", str(d.get("announcement") or ""))
+    if not m:
+        return None
+    day = dt.datetime.strptime(" ".join(m.groups()), "%b %d %Y").date()
+    text = str(d.get("reportText") or "").lower()
+    timing = "after close" if "after market close" in text else "before open" if "before market open" in text else None
+    return {"date": day.isoformat(), "timing": timing, "status": "estimated",
+            "source": {"label": f"Nasdaq earnings date, {day.day} {day:%b}", "url": f"https://www.nasdaq.com/market-activity/stocks/{sym.lower()}/earnings"}}
+
+
+def cmd_ahead(args):
+    today = dt.datetime.now(LISBON).date()
+    days = [today + dt.timedelta(days=i) for i in range(8) if (today + dt.timedelta(days=i)).weekday() < 5]
+    earnings, events, _, _, _, notes = fetch_calendar(days, args.giants)
+    calendar = []
+    for d in days:
+        for e in events[d]:
+            calendar.append({"date": d.isoformat(), "time": e["time"], "kind": "economic", "event": f"{e['region']}: {e['event']}",
+                             "forecast": e["forecast"], "previous": e["previous"], "source": CAL_SOURCES[1]})
+        for e in earnings[d]:
+            calendar.append({"date": d.isoformat(), "time": e["time"], "kind": "earnings", "event": f"{e['name']} ({e['ticker']}) earnings",
+                             "watchlist": e["watchlist"], "source": CAL_SOURCES[0]})
+    nxt = {}
+    for sym, *_ in STOCKS:
+        try:
+            ne = next_earnings(sym)
+        except Exception as e:  # noqa: BLE001 - one missing date is left for the AI to look up
+            ne = None; print(f"next earnings {sym}: {type(e).__name__}", file=sys.stderr)
+        nxt[sym] = ne if ne and ne["date"] >= today.isoformat() else None
+    out = {"from": days[0].isoformat(), "to": days[-1].isoformat(), "calendar": calendar, "nextEarnings": nxt, "notes": sorted(set(notes))}
+    Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    missing = [s for s, v in nxt.items() if v is None]
+    print(f"coming week {days[0]} to {days[-1]} | {len(calendar)} calendar items | next earnings found for {len(nxt) - len(missing)} of {len(nxt)}"
+          f" | look up yourself: {', '.join(missing) or 'none'}")
+    for n in out["notes"]:
+        print("note:", n)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("prices"); a.add_argument("--out", default="prices.json"); a.set_defaults(fn=cmd_prices)
     b = sub.add_parser("page"); b.add_argument("--prices", default="prices.json"); b.add_argument("--news", default="news.json")
+    b.add_argument("--ahead", default="ahead.json", help="next earnings from the ahead command (used when the file exists)")
     b.add_argument("--out"); b.add_argument("--template"); b.add_argument("--allow-problems", action="store_true")
     b.set_defaults(fn=cmd_page)
     w = sub.add_parser("week"); w.add_argument("--prices", default="prices.json"); w.add_argument("--out", default="week.json")
     w.add_argument("--giants", type=int, default=5); w.add_argument("--week-of", help="any date in the week (default: this week, or next week at the weekend)"); w.set_defaults(fn=cmd_week)
+    h = sub.add_parser("ahead"); h.add_argument("--out", default="ahead.json"); h.add_argument("--giants", type=int, default=5); h.set_defaults(fn=cmd_ahead)
     m = sub.add_parser("prep"); m.add_argument("--week", default="week.json"); m.add_argument("--watch", default="watch.json")
     m.add_argument("--out"); m.add_argument("--template"); m.add_argument("--allow-problems", action="store_true"); m.set_defaults(fn=cmd_prep)
     args = ap.parse_args(); args.fn(args)
