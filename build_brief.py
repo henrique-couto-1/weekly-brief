@@ -2,9 +2,9 @@
 """Weekly brief builder: the mechanical half of the brief, so the AI only does research and writing.
 
   python3 build_brief.py prices --out prices.json
-      Fetches daily closes (Yahoo Finance; Nasdaq and CoinGecko as fallbacks), picks the price date
-      (the last completed US close), computes 1W/1M/3M returns with exact arithmetic, cross-checks
-      two closes against Nasdaq, and writes every number the page shows.
+      Fetches daily closes (Nasdaq; Cboe for the VIX; CoinGecko for crypto), picks the price date
+      (the last completed US close), computes 1W/1M/3M returns with exact arithmetic, and writes
+      every number the page shows. Yahoo Finance is not used: it blocks scripts (429) since 2026-12.
 
   python3 build_brief.py page --prices prices.json --news news.json [--out weekly-brief-DATE.html]
       Checks the AI-written news.json, merges it with prices.json (numbers always come from
@@ -17,7 +17,7 @@
 
 Standard library only. Exit code 1 means the input needs fixing; the message says what.
 """
-import argparse, calendar, datetime as dt, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, calendar, datetime as dt, json, re, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -31,12 +31,12 @@ STOCKS = [("NVDA", "Nvidia", "main"), ("SPCX", "SpaceX", "main"), ("BABA", "Alib
 INDICES = [("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Composite"), ("^VIX", "VIX")]
 PRICES = [("BZ=F", "Brent crude"), ("GC=F", "Gold"), ("BTC-USD", "Bitcoin"), ("ETH-USD", "Ether")]
 US_SERIES = [s for s, *_ in STOCKS] + ["^GSPC", "^IXIC"]
-# Nasdaq fallback: (symbol, assetclass, name shown when a fund stands in, show the close?)
-NASDAQ_FALLBACK = {"^IXIC": ("COMP", "index", None, True), "^GSPC": ("SPY", "etf", None, False),
-                   "BZ=F": ("BNO", "etf", "Brent crude (BNO fund)", False), "GC=F": ("GLD", "etf", "Gold (GLD fund)", False)}
-# Futures series jump when a contract rolls over, so weekly changes for oil and gold come from funds that hold
-# rolling futures (BNO) or bullion (GLD); the futures price is still shown as the level when Yahoo is reachable.
-CHANGE_FROM_FUND = {"BZ=F": "BNO", "GC=F": "GLD"}
+# Nasdaq source for a symbol: (symbol, assetclass, name shown when a fund stands in, show the close?).
+# Other US stocks use (symbol, "stocks"). Funds stand in where Nasdaq has no free index or futures history:
+# SPY for the S&P 500, BNO for Brent (rolling futures, so no contract-roll jumps) and GLD for gold.
+NASDAQ = {"^IXIC": ("COMP", "index", None, True), "^GSPC": ("SPY", "etf", None, False),
+          "BZ=F": ("BNO", "etf", "Brent crude (BNO fund)", False), "GC=F": ("GLD", "etf", "Gold (GLD fund)", False)}
+CBOE_VIX = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 COINGECKO = {"BTC-USD": "bitcoin", "ETH-USD": "ethereum"}
 STATUSES = {"confirmed", "single-source", "developing", "data"}
 THEATRES = ["Russia–Ukraine", "Iran", "Yemen and the Red Sea"]
@@ -49,58 +49,23 @@ def get(url, accept="application/json"):
         return json.loads(r.read().decode("utf-8"))
 
 
-def get_retry(url, waits=(3, 10)):
-    """GET with a short back-off when Yahoo answers 429 (too many requests)."""
-    for wait in (*waits, None):
-        try:
-            return get(url)
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or wait is None:
-                raise
-            time.sleep(wait)
+def get_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/csv"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8")
 
 
-def yahoo_batch(symbols):
-    """All symbols in one request (Yahoo's spark endpoint), so the weekly run makes 1 call instead of about 20.
-    Returns {symbol: rows}; symbols missing from the answer are simply absent."""
-    q = ",".join(urllib.parse.quote(s, safe="") for s in symbols)
-    data = get_retry(f"https://query1.finance.yahoo.com/v7/finance/spark?symbols={q}&range=6mo&interval=1d")
-    items = (data.get("spark") or {}).get("result") if isinstance(data.get("spark"), dict) else None
-    out = {}
-    if items is not None:  # v7 shape: {"spark": {"result": [{"symbol", "response": [chart result]}]}}
-        for it in items:
-            resp = (it.get("response") or [None])[0]
-            if it.get("symbol") and resp:
-                try:
-                    out[it["symbol"]] = chart_rows(resp)
-                except (ValueError, KeyError, TypeError):
-                    pass
-    else:  # v8 shape: {"NVDA": {"timestamp": [...], "close": [...]}, ...}
-        for sym, it in data.items():
-            if isinstance(it, dict) and "timestamp" in it and "close" in it:
-                try:
-                    out[sym] = chart_rows({"meta": it.get("meta") or {}, "timestamp": it["timestamp"], "indicators": {"quote": [{"close": it["close"]}]}})
-                except (ValueError, KeyError, TypeError):
-                    pass
-    return out
-
-
-def yahoo(symbol):
-    """Completed daily closes as [(date, close)] for one symbol."""
-    return chart_rows(get_retry(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=6mo&interval=1d")["chart"]["result"][0])
-
-
-def chart_rows(r):
-    """Completed daily closes from one Yahoo chart result, dated in the symbol's own exchange time zone."""
-    meta = r.get("meta") or {}; tz = ZoneInfo(meta.get("exchangeTimezoneName") or "America/New_York")
-    reg = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
-    now = dt.datetime.now(UTC).timestamp()
-    live_from = reg.get("start") if reg.get("end") and now < reg["end"] else None  # a session is still trading
+def cboe_vix(start):
+    """VIX daily closes from Cboe, the index's publisher (CSV: DATE,OPEN,HIGH,LOW,CLOSE)."""
     by_date = {}
-    for t, c in zip(r.get("timestamp") or [], r["indicators"]["quote"][0]["close"]):
-        if c is None or (live_from is not None and t >= live_from):
-            continue  # skip gaps and the live bar of a session that has not closed
-        by_date[dt.datetime.fromtimestamp(t, tz).date()] = c
+    for line in get_text(CBOE_VIX).splitlines()[1:]:
+        parts = line.split(",")
+        try:
+            d = dt.datetime.strptime(parts[0], "%m/%d/%Y").date()
+            if d >= start:
+                by_date[d] = float(parts[4])
+        except (IndexError, ValueError):
+            continue
     if not by_date:
         raise ValueError("empty series")
     return sorted(by_date.items())
@@ -162,54 +127,21 @@ def returns(rows, price_date, starts):
     return end, out, frm
 
 
-def fund_rows(symbol, start, used, yh):
-    rows = yh(symbol)
-    if rows:
-        used.add("Yahoo Finance"); return rows
-    rows = nasdaq(symbol, "etf", start); used.add("Nasdaq"); return rows
-
-
 def cmd_prices(args):
     notes, used, series, fallbacks = [], set(), {}, {}
     start = dt.datetime.now(NY).date() - dt.timedelta(days=130)
-    every = [s for s, *_ in STOCKS] + [s for s, _ in INDICES] + [s for s, _ in PRICES] + list(CHANGE_FROM_FUND.values())
-    blocked = False
-    try:
-        batch = yahoo_batch(every)
-        print(f"Yahoo batch: {len(batch)} of {len(every)} symbols in one request", file=sys.stderr)
-    except Exception as e:  # noqa: BLE001
-        batch = {}
-        blocked = isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429)
-        print(f"Yahoo batch failed: {type(e).__name__} {getattr(e, 'code', '')}", file=sys.stderr)
-
-    def yh(sym):
-        """Rows from the batch; one single request only for a symbol the batch missed, never when Yahoo is blocking."""
-        if sym in batch:
-            return batch[sym]
-        if blocked:
-            return None
-        try:
-            return yahoo(sym)
-        except Exception:  # noqa: BLE001
-            return None
 
     def fetch(sym):
-        rows = yh(sym)
-        if rows:
-            used.add("Yahoo Finance"); return rows, None
-        err = "Yahoo: blocked" if blocked else "Yahoo: unavailable"
-        if sym in COINGECKO:
-            try:
-                rows = coingecko(COINGECKO[sym]); used.add("CoinGecko"); return rows, "coingecko"
-            except Exception as e:  # noqa: BLE001
-                return [], f"{err}; CoinGecko: {type(e).__name__}"
-        if sym == "^VIX":
-            return [], err + "; no free fallback for the VIX"
-        nd_sym, cls, _, _ = NASDAQ_FALLBACK.get(sym, (sym, "stocks", None, True))
         try:
-            rows = nasdaq(nd_sym, cls, start); used.add("Nasdaq"); return rows, "nasdaq"
-        except Exception as e:  # noqa: BLE001
-            return [], f"{err}; Nasdaq: {type(e).__name__}"
+            if sym in COINGECKO:
+                rows = coingecko(COINGECKO[sym]); used.add("CoinGecko"); return rows, "coingecko"
+            if sym == "^VIX":
+                rows = cboe_vix(start); used.add("Cboe"); return rows, None
+            nd_sym, cls, _, _ = NASDAQ.get(sym, (sym, "stocks", None, True))
+            rows = nasdaq(nd_sym, cls, start); used.add("Nasdaq")
+            return rows, ("nasdaq" if sym in NASDAQ else None)
+        except Exception as e:  # noqa: BLE001 - one missing series is reported, not fatal
+            return [], f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
 
     for sym in [s for s, *_ in STOCKS] + [s for s, _ in INDICES] + [s for s, _ in PRICES]:
         rows, info = fetch(sym)
@@ -222,7 +154,7 @@ def cmd_prices(args):
 
     last_us = [series[s][-1][0] for s in US_SERIES if series.get(s)]
     if not last_us:
-        sys.exit("No US market data could be fetched, so the price date is unknown. Check network access to query1.finance.yahoo.com or api.nasdaq.com.")
+        sys.exit("No US market data could be fetched, so the price date is unknown. Check network access to api.nasdaq.com.")
     price_date = max(last_us)  # the freshest completed US close; a lagging source can't pull it back
     targets = {"1W": price_date - dt.timedelta(days=7), "1M": months_back(price_date, 1), "3M": months_back(price_date, 3)}
     # Anchor every window to the US trading day actually used, so all assets (crypto included) share the same dates.
@@ -242,7 +174,7 @@ def cmd_prices(args):
     indices = []
     for sym, name in INDICES:
         end, r, frm = block(sym)
-        show_close = NASDAQ_FALLBACK.get(sym, (None, None, None, True))[3] if fallbacks.get(sym) == "nasdaq" else True
+        show_close = NASDAQ.get(sym, (None, None, None, True))[3]
         item = {"ticker": sym, "name": name, "close": round(end[1], 2) if end and show_close else None, **r}
         if sym == "^VIX":
             item["prevWeekClose"] = round(frm["1W"][1], 2) if frm.get("1W") else None
@@ -250,38 +182,11 @@ def cmd_prices(args):
     prices = []
     for sym, name in PRICES:
         end, r, _ = block(sym)
-        fb = NASDAQ_FALLBACK.get(sym) if fallbacks.get(sym) == "nasdaq" else None
+        fb = NASDAQ.get(sym)
         change = r["1W"]
-        if sym in CHANGE_FROM_FUND and not fb:
-            try:
-                fund_change = returns(fund_rows(CHANGE_FROM_FUND[sym], start, used, yh), price_date, {"1W": starts["1W"]})[1]["1W"]
-            except Exception as e:  # noqa: BLE001 - keep the futures change, but say it may include a roll
-                fund_change = None
-                print(f"fund {CHANGE_FROM_FUND[sym]} unavailable: {type(e).__name__}", file=sys.stderr)
-            if fund_change is not None:
-                change = fund_change
-            elif change is not None:
-                notes.append(f"{name}'s weekly change uses futures prices and may include a contract rollover.")
         prices.append({"name": fb[2] if fb else name, "unit": "$", "close": None if fb else (round(end[1], 2) if end else None), "1W": change})
-    if fallbacks.get("^GSPC") == "nasdaq":
-        notes.append("S&P 500 returns are measured with the SPY fund because Yahoo Finance was unavailable.")
-    if any(fallbacks.get(s) == "nasdaq" for s in ("BZ=F", "GC=F")):
-        notes.append("Oil and gold are measured with the BNO and GLD funds because Yahoo Finance was unavailable.")
-
-    # Cross-check two stock closes against Nasdaq when Yahoo was the source.
-    for sym in ("NVDA", "AMZN"):
-        if fallbacks.get(sym) or not series[sym]:
-            continue
-        try:
-            other = on_or_before(nasdaq(sym, "stocks", price_date - dt.timedelta(days=10)), price_date)
-            mine = on_or_before(series[sym], price_date)
-            if other and mine and other[0] == mine[0] and abs(other[1] / mine[1] - 1) > 0.01:
-                notes.append(f"{NAMES[sym]}'s close differs by more than 1% between Yahoo Finance ({mine[1]:.2f}) and Nasdaq ({other[1]:.2f}).")
-        except Exception as e:  # noqa: BLE001 - a failed cross-check is reported, not fatal
-            print(f"cross-check skipped for {sym}: {type(e).__name__}", file=sys.stderr)
-
-    src_label = " and ".join(sorted(used)) + " daily closes" if used else "No price source reachable"
-    src_url = "https://finance.yahoo.com/" if "Yahoo Finance" in used else "https://www.nasdaq.com/market-activity"
+    src_label = (", ".join(sorted(used)) + " daily closes; S&P 500, oil and gold changes via the SPY, BNO and GLD funds") if used else "No price source reachable"
+    src_url = "https://www.nasdaq.com/market-activity"
     out = {"pricesAsOf": price_date.isoformat(), "pricesSource": {"label": src_label, "url": src_url},
            "windows": {k: {"from": d.isoformat(), "to": price_date.isoformat()} for k, d in starts.items()},
            "indices": indices, "stocks": stocks, "prices": prices, "priceNotes": notes}
